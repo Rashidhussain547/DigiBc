@@ -1,4 +1,4 @@
-# BC Hisab
+# DigiBc
 
 Mobile-first dark theme React app — committee (BC) ka hisab kitab. Data browser ke `localStorage` mein save hota hai.
 
