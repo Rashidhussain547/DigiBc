@@ -363,7 +363,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
   const full = c.members.length >= c.totalMembers
 
   const addMember = () => {
-    if (!mName.trim()) return alert('Enter member name)
+    if (!mName.trim()) return alert('Enter member name')
     if (mMonth === '') return alert('select BC month of that person')
     if (full) return alert('Total members poore ho gaye')
     const m = { id: uid(), name: mName.trim(), payoutMonth: Number(mMonth), delivered: false, deliveredDate: null }
