@@ -42,6 +42,15 @@ const loadData = () => {
   return { committees: [] }
 }
 
+const downloadPdf = async (committees, name) => {
+  try {
+    const { downloadReport } = await import('./pdf.js')
+    downloadReport(committees, name)
+  } catch (e) {
+    alert('Could not create the PDF. Please try again.')
+  }
+}
+
 /* ---------- small UI pieces ---------- */
 function Modal({ title, onClose, children }) {
   return (
@@ -649,6 +658,9 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
             <p className="muted small">
              Please take backup every month beacause data saved on browser local storage , if history/cache clear data may lost.
             </p>
+            <button className="btn primary full" onClick={() => downloadPdf([c], c.name)}>
+              ⬇ Download PDF report
+            </button>
             <div className="two">
               <button className="btn" onClick={exportBackup}>
                 ⬇ Backup
