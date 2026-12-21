@@ -447,7 +447,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
         <div>
           <h1>{c.name}</h1>
           <p className="muted">
-            {monthLabel(c.startMonth, 0)} → {monthLabel(c.startMonth, total - 1)} · {fmt(c.perMonth)}/mahina
+            {monthLabel(c.startMonth, 0)} → {monthLabel(c.startMonth, total - 1)} · {fmt(c.perMonth)}/month
           </p>
         </div>
       </header>
