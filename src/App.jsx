@@ -78,7 +78,7 @@ function PaySheet({ committee, member, idx, onSave, onClose }) {
 
   return (
     <Modal title={`${member.name} · ${monthLabel(committee.startMonth, idx)}`} onClose={onClose}>
-      <p className="muted">Is mahine ki kist: {fmt(committee.perMonth)}</p>
+      <p className="muted">Amount to be paid: {fmt(committee.perMonth)}</p>
       <div className="seg">
         <button className={paid ? 'seg-on ok' : ''} onClick={() => setPaid(true)}>
           ✅ Paid
@@ -97,7 +97,7 @@ function PaySheet({ committee, member, idx, onSave, onClose }) {
               📲 Online
             </button>
           </div>
-          <Field label="Kis date ko diye">
+          <Field label="Payment Date">
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
         </>
@@ -106,7 +106,7 @@ function PaySheet({ committee, member, idx, onSave, onClose }) {
         className="btn primary full"
         onClick={() => onSave(paid ? { paid: true, mode, date: date || todayISO() } : null)}
       >
-        Save karo
+        Save
       </button>
     </Modal>
   )
@@ -120,7 +120,7 @@ function Ledger({ committee, member, onPick, onClose }) {
   return (
     <Modal title={member.name} onClose={onClose}>
       <p className="muted">
-        {paidCount}/{total} mahine paid · {fmt(paidCount * committee.perMonth)} diye · {fmt((total - paidCount) * committee.perMonth)} baqi
+        {paidCount}/{total} Month paid · {fmt(paidCount * committee.perMonth)} paid · {fmt((total - paidCount) * committee.perMonth)} remaining
       </p>
       <div className="list">
         {Array.from({ length: total }, (_, i) => {
@@ -129,7 +129,7 @@ function Ledger({ committee, member, onPick, onClose }) {
             <button key={i} className="row tap" onClick={() => onPick(i)}>
               <div className="row-main">
                 <b>
-                  {monthLabel(committee.startMonth, i)} {member.payoutMonth === i && <span title="BC mahina">🎁</span>}
+                  {monthLabel(committee.startMonth, i)} {member.payoutMonth === i && <span title="BC month">🎁</span>}
                 </b>
                 {r?.paid && (
                   <small>
@@ -166,8 +166,8 @@ function Home({ data, setData, open }) {
     const tm = Number(f.totalMembers)
     const mo = Number(f.totalMonths)
     const pm = Number(f.perMonth)
-    if (!f.name.trim()) return alert('BC ka naam likho')
-    if (!(tm > 0) || !(mo > 0) || !(pm > 0) || !f.startMonth) return alert('Sab fields sahi bharo')
+    if (!f.name.trim()) return alert('Enter BC name')
+    if (!(tm > 0) || !(mo > 0) || !(pm > 0) || !f.startMonth) return alert('enter fields correctly')
     const c = {
       id: uid(),
       name: f.name.trim(),
@@ -188,22 +188,22 @@ function Home({ data, setData, open }) {
   return (
     <div className="page">
       <header className="top">
-        <h1>💰 BC Hisab</h1>
-        <p className="muted">Committee ka saara hisab kitab ek jagah</p>
+        <h1>💰 Digi BC</h1>
+        <p className="muted">Comittee caculation at one center</p>
       </header>
 
       {!creating && (
         <button className="btn primary full" onClick={() => setCreating(true)}>
-          ＋ Nayi BC banao
+          ＋ Create new BC
         </button>
       )}
 
       {creating && (
         <section className="card">
           <h2>Nayi BC (Committee)</h2>
-          <Field label="BC ka naam">
+          <Field label="BC Name">
             <input
-              placeholder="Masalan: Ghar wali BC"
+              placeholder="Example: BC abc"
               value={f.name}
               onChange={(e) => set('name', e.target.value)}
             />
@@ -235,7 +235,7 @@ function Home({ data, setData, open }) {
             <Field label="Start month">
               <input type="month" value={f.startMonth} onChange={(e) => set('startMonth', e.target.value)} />
             </Field>
-            <Field label="Total mahine">
+            <Field label="Total month">
               <input
                 type="number"
                 inputMode="numeric"
@@ -249,12 +249,12 @@ function Home({ data, setData, open }) {
             </Field>
           </div>
           <div className="info">
-            📅 {f.startMonth ? monthLabel(f.startMonth, 0) : '—'} se {endLabel} tak · Har mahine ki BC:{' '}
+            📅 {f.startMonth ? monthLabel(f.startMonth, 0) : '—'} to {endLabel} · Every month BC:{' '}
             <b>{fmt(Number(f.totalMembers) * Number(f.perMonth))}</b>
           </div>
           <div className="two">
             <button className="btn primary" onClick={create}>
-              BC banao
+              Create BC
             </button>
             {data.committees.length > 0 && (
               <button className="btn" onClick={() => setCreating(false)}>
@@ -289,7 +289,7 @@ function Home({ data, setData, open }) {
                 </div>
                 <div>
                   <b>{c.totalMonths}</b>
-                  <small>Mahine</small>
+                  <small>Month</small>
                 </div>
                 <div>
                   <b>{delivered}</b>
@@ -363,8 +363,8 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
   const full = c.members.length >= c.totalMembers
 
   const addMember = () => {
-    if (!mName.trim()) return alert('Member ka naam likho')
-    if (mMonth === '') return alert('BC uthany ka mahina chuno')
+    if (!mName.trim()) return alert('Enter member name)
+    if (mMonth === '') return alert('select BC month of that person')
     if (full) return alert('Total members poore ho gaye')
     const m = { id: uid(), name: mName.trim(), payoutMonth: Number(mMonth), delivered: false, deliveredDate: null }
     updateC(c.id, (x) => ({ ...x, members: [...x.members, m] }))
@@ -373,7 +373,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
   }
 
   const removeMember = (m) => {
-    if (!confirm(`"${m.name}" ko hata dein? Iski saari payments bhi delete ho jayengi.`)) return
+    if (!confirm(`"${m.name}" are you sure to remove?.Payment of that person will also be deleted.`)) return
     updateC(c.id, (x) => {
       const payments = { ...x.payments }
       Object.keys(payments).forEach((k) => k.startsWith(m.id + ':') && delete payments[k])
@@ -395,14 +395,14 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
 
   const saveSettings = () => {
     const am = Number(sAmt), mo = Number(sMonths), tm = Number(sMembers)
-    if (!sName.trim() || !(am > 0) || !(mo > 0) || !(tm > 0)) return alert('Sab fields sahi bharo')
+    if (!sName.trim() || !(am > 0) || !(mo > 0) || !(tm > 0)) return alert('Enter fields correctlt.')
     const maxPayout = c.members.reduce((a, m) => Math.max(a, m.payoutMonth), -1)
     if (mo < maxPayout + 1)
       return alert(`Kisi member ka BC mahina ${monthLabel(c.startMonth, maxPayout)} hai, is se kam mahine nahi ho sakte.`)
     if (tm < c.members.length) return alert('Total members, maujooda members se kam nahi ho sakte.')
     updateC(c.id, (x) => ({ ...x, name: sName.trim(), perMonth: am, totalMonths: mo, totalMembers: tm }))
     if (idx > mo - 1) setIdx(mo - 1)
-    alert('Save ho gaya ✅')
+    alert('Save successfully ✅')
   }
 
   const exportBackup = () => {
@@ -420,11 +420,11 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
       try {
         const parsed = JSON.parse(r.result)
         if (!Array.isArray(parsed.committees)) throw new Error('bad')
-        if (!confirm('Maujooda data replace ho jayega. Aage barhein?')) return
+        if (!confirm('Are you sure you want change the current month?')) return
         setData(parsed)
         back()
       } catch {
-        alert('Ye file sahi backup nahi hai')
+        alert('Currepted file')
       }
     }
     r.readAsText(file)
@@ -465,8 +465,8 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
 
           <section className="card payout">
             <div className="row-main">
-              <small>🎁 {monthLabel(c.startMonth, idx)} ki BC</small>
-              <h2>{payoutMember ? payoutMember.name : 'Koi member set nahi'}</h2>
+              <small>🎁 {monthLabel(c.startMonth, idx)} BC</small>
+              <h2>{payoutMember ? payoutMember.name : 'No member set yet'}</h2>
               <small>BC amount: {fmt(bcAmount)}</small>
             </div>
             {payoutMember && (
@@ -474,7 +474,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
                 className={'btn ' + (payoutMember.delivered ? 'okbtn' : 'primary')}
                 onClick={() => toggleDelivered(payoutMember)}
               >
-                {payoutMember.delivered ? '✅ BC Delivered' : 'Delivered karo'}
+                {payoutMember.delivered ? '✅ BC Delivered' : 'Please Deliver BC'}
               </button>
             )}
           </section>
@@ -490,11 +490,11 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
             </div>
             <div>
               <b>{fmt(monthStats.collected)}</b>
-              <small>Jama</small>
+              <small>Collected</small>
             </div>
             <div>
               <b>{fmt(Math.max(bcAmount - monthStats.collected, 0))}</b>
-              <small>Baqi</small>
+              <small>Remaining</small>
             </div>
           </section>
           <p className="muted small">
@@ -503,7 +503,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
 
           <div className="seg slim">
             {[
-              ['all', 'Sab'],
+              ['all', 'all'],
               ['paid', 'Paid'],
               ['unpaid', 'Unpaid'],
             ].map(([k, l]) => (
@@ -513,7 +513,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
             ))}
           </div>
 
-          {c.members.length === 0 && <div className="empty">Pehle "Members" tab mein members add karo 👥</div>}
+          {c.members.length === 0 && <div className="empty">Please Enter member first on member tab. 👥</div>}
 
           <div className="list">
             {rows.map((m) => {
@@ -529,7 +529,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
                         {r.mode === 'online' ? '📲 Online' : '💵 Cash'} · {fmtDate(r.date)}
                       </small>
                     ) : (
-                      <small>Abhi tak nahi diye</small>
+                      <small>Not paid yet</small>
                     )}
                   </div>
                   <span className={'chip ' + (r?.paid ? 'ok' : 'bad')}>{r?.paid ? 'Paid' : 'Unpaid'}</span>
@@ -545,24 +545,24 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
         <>
           <section className="card">
             <h2>
-              Member add karo <span className="muted">({c.members.length}/{c.totalMembers})</span>
+              Add member <span className="muted">({c.members.length}/{c.totalMembers})</span>
             </h2>
-            <Field label="Member ka naam">
-              <input placeholder="Naam" value={mName} onChange={(e) => setMName(e.target.value)} />
+            <Field label="Member name">
+              <input placeholder="Name" value={mName} onChange={(e) => setMName(e.target.value)} />
             </Field>
-            <Field label="BC kis mahine uthayega">
+            <Field label="On which month that person get his/her BC">
               <select value={mMonth} onChange={(e) => setMMonth(e.target.value)}>
-                <option value="">— mahina chuno —</option>
+                <option value="">— select month —</option>
                 {Array.from({ length: total }, (_, i) => (
                   <option key={i} value={i} disabled={takenMonths.has(i)}>
                     {monthLabel(c.startMonth, i)}
-                    {takenMonths.has(i) ? ' (le liya gaya)' : ''}
+                    {takenMonths.has(i) ? ' (taken)' : ''}
                   </option>
                 ))}
               </select>
             </Field>
             <button className="btn primary full" onClick={addMember} disabled={full}>
-              {full ? 'Members poore ho gaye' : '＋ Member add karo'}
+              {full ? 'Members completed' : '＋ add Member'}
             </button>
           </section>
 
@@ -577,7 +577,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
                     <div className="row-main tap" onClick={() => setLedger(m.id)}>
                       <h2>{m.name}</h2>
                       <small>
-                        🎁 {monthLabel(c.startMonth, m.payoutMonth)} · {paidCount}/{total} kist paid
+                        🎁 {monthLabel(c.startMonth, m.payoutMonth)} · {paidCount}/{total} installment paid
                       </small>
                       <div className="bar-bg">
                         <div className="bar-fill" style={{ width: `${(paidCount / total) * 100}%` }} />
@@ -588,7 +588,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
                         className={'chip btnchip ' + (m.delivered ? 'ok' : 'warn')}
                         onClick={() => toggleDelivered(m)}
                       >
-                        {m.delivered ? `✅ BC Delivered${m.deliveredDate ? ' · ' + fmtDate(m.deliveredDate) : ''}` : '⏳ BC Delivered nahi'}
+                        {m.delivered ? `✅ BC Delivered${m.deliveredDate ? ' · ' + fmtDate(m.deliveredDate) : ''}` : '⏳ BC Not Delivered yet'}
                       </button>
                       <select value={m.payoutMonth} onChange={(e) => changePayoutMonth(m, e.target.value)}>
                         {Array.from({ length: total }, (_, i) => (
@@ -605,7 +605,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
                 )
               })}
           </div>
-          {c.members.length === 0 && <div className="empty">Abhi koi member nahi hai</div>}
+          {c.members.length === 0 && <div className="empty">No member added yet</div>}
         </>
       )}
 
@@ -613,7 +613,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
       {tab === 'settings' && (
         <>
           <section className="card">
-            <h2>BC ki settings</h2>
+            <h2>BC settings</h2>
             <Field label="BC ka naam">
               <input value={sName} onChange={(e) => setSName(e.target.value)} />
             </Field>
@@ -645,13 +645,13 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
           </section>
 
           <section className="card">
-            <h2>Backup (data safe rakho)</h2>
+            <h2>Backup</h2>
             <p className="muted small">
-              Data is phone ke browser mein save hota hai. Chrome ka "site data / history clear" karne se ud sakta hai, isliye kabhi kabhi backup le lo.
+             Please take backup every month beacause data saved on browser local storage , if history/cache clear data may lost.
             </p>
             <div className="two">
               <button className="btn" onClick={exportBackup}>
-                ⬇ Backup lo
+                ⬇ Backup
               </button>
               <label className="btn filebtn">
                 ⬆ Restore
@@ -661,7 +661,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
           </section>
 
           <button className="btn danger full" onClick={() => deleteC(c.id)}>
-            🗑 Ye BC delete karo
+            🗑 Delete BC
           </button>
         </>
       )}
@@ -669,7 +669,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
       {/* bottom tabs */}
       <nav className="tabs">
         {[
-          ['month', '📅', 'Mahina'],
+          ['month', '📅', 'month'],
           ['members', '👥', 'Members'],
           ['settings', '⚙️', 'Settings'],
         ].map(([k, ic, l]) => (
@@ -740,7 +740,7 @@ export default function App() {
     setData((d) => ({ ...d, committees: d.committees.map((c) => (c.id === id ? fn(c) : c)) }))
 
   const deleteC = (id) => {
-    if (!confirm('Pori BC aur uska saara data delete ho jayega. Pakka?')) return
+    if (!confirm('Are you sure to delete this BC completey data will be wipeout?')) return
     setData((d) => ({ ...d, committees: d.committees.filter((c) => c.id !== id) }))
     setOpenId(null)
   }
