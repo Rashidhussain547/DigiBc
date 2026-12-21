@@ -614,7 +614,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
         <>
           <section className="card">
             <h2>BC settings</h2>
-            <Field label="BC ka naam">
+            <Field label="BC name">
               <input value={sName} onChange={(e) => setSName(e.target.value)} />
             </Field>
             <div className="two">
@@ -626,7 +626,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
               </Field>
             </div>
             <Field
-              label="Total mahine"
+              label="Total Month"
               hint={`Start: ${monthLabel(c.startMonth, 0)} · End: ${Number(sMonths) > 0 ? monthLabel(c.startMonth, Number(sMonths) - 1) : '—'}`}
             >
               <div className="stepper">
@@ -640,7 +640,7 @@ function CommitteeView({ committee: c, updateC, back, deleteC, data, setData }) 
               </div>
             </Field>
             <button className="btn primary full" onClick={saveSettings}>
-              Save karo
+              Save
             </button>
           </section>
 
