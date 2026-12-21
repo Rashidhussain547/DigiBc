@@ -189,7 +189,7 @@ function Home({ data, setData, open }) {
     <div className="page">
       <header className="top">
         <h1>💰 Digi BC</h1>
-        <p className="muted">Comittee caculation at one center</p>
+        <p className="muted">Comittee calculation at one place</p>
       </header>
 
       {!creating && (
@@ -200,7 +200,7 @@ function Home({ data, setData, open }) {
 
       {creating && (
         <section className="card">
-          <h2>Nayi BC (Committee)</h2>
+          <h2>New BC (Committee)</h2>
           <Field label="BC Name">
             <input
               placeholder="Example: BC abc"
